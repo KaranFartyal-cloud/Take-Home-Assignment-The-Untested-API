@@ -1,4 +1,4 @@
-const { v4: uuidv4 } = require('uuid');
+const { v4: uuidv4 } = require("uuid");
 
 let tasks = [];
 
@@ -20,7 +20,7 @@ const getStats = () => {
 
   tasks.forEach((t) => {
     if (counts[t.status] !== undefined) counts[t.status]++;
-    if (t.dueDate && t.status !== 'done' && new Date(t.dueDate) < now) {
+    if (t.dueDate && t.status !== "done" && new Date(t.dueDate) < now) {
       overdue++;
     }
   });
@@ -28,7 +28,13 @@ const getStats = () => {
   return { ...counts, overdue };
 };
 
-const create = ({ title, description = '', status = 'todo', priority = 'medium', dueDate = null }) => {
+const create = ({
+  title,
+  description = "",
+  status = "todo",
+  priority = "medium",
+  dueDate = null,
+}) => {
   const task = {
     id: uuidv4(),
     title,
@@ -66,8 +72,11 @@ const completeTask = (id) => {
 
   const updated = {
     ...task,
-    priority: 'medium',
-    status: 'done',
+    priority: "medium", //What the expected behavior is -> task should be whatever the user has selected before.
+    //What actually happens -> task is reseting to medium for whatever is the priority user has selected.
+    //How you discovered it -> while testing the api in postman
+    //What a fix would look like-> simple fix would be to delete this line .
+    status: "done",
     completedAt: new Date().toISOString(),
   };
 
@@ -78,6 +87,21 @@ const completeTask = (id) => {
 
 const _reset = () => {
   tasks = [];
+};
+
+const assignTask = (id, assignee) => {
+  const task = findById(id);
+  if (!task) return null;
+
+  const updated = {
+    ...task,
+    assignee,
+  };
+
+  const index = tasks.findIndex((t) => t.id === id);
+  tasks[index] = updated;
+
+  return updated;
 };
 
 module.exports = {
@@ -91,4 +115,5 @@ module.exports = {
   remove,
   completeTask,
   _reset,
+  assignTask,
 };
